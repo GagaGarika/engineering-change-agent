@@ -1,0 +1,16 @@
+{
+  "part": "mounting-bracket",
+  "previous": {
+    "revision": "B",
+    "tolerance_mm": 0.2
+  },
+  "current": {
+    "revision": "C",
+    "tolerance_mm": 0.1
+  },
+  "inspection_plan": {
+    "id": "IP-001",
+    "drawing_revision": "B",
+    "tolerance_mm": 0.2
+  }
+}

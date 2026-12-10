@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Änderungsstand | Kundenänderungen</title>
+<style>
+:root{color-scheme:light;--text:#142722;--muted:#4e6259;--line:#d7e1d9;--green:#14604a;--paper:#fff;--bg:#f4f6f1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.48 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:28px clamp(16px,4vw,48px) 44px}header,.bar,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:18px}.wordmark{font-weight:780}.tag,.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:760;color:var(--muted)}.tag{border:1px solid var(--line);border-radius:100px;padding:5px 10px}h1{font-size:clamp(34px,6vw,63px);letter-spacing:-.055em;line-height:1.04;margin:17px 0 6px}h2{font-size:23px;margin:0}p{margin:4px 0}.lead,.muted{color:var(--muted)}.revision{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10px;margin:23px 0 14px}.revision>div,.panel,details.block{background:var(--paper);border:1px solid var(--line);border-radius:12px}.revision>div{padding:15px}.revision b{display:block;font-size:21px;margin:3px 0}.revision .warn{background:#fff5de;border-color:#ead3a2}.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}.panel{padding:18px}button{border:1px solid #aebfb4;background:#fff;color:var(--text);border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}.primary{background:#165440;color:#fff;border-color:#165440;font-weight:690}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #187259;outline-offset:3px}.rows{margin:10px 0 0}.team{border-top:1px solid var(--line);padding:11px 0}.team p{color:var(--muted);font-size:14px}.team summary{cursor:pointer;list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:12px;align-items:center}.team summary::-webkit-details-marker{display:none}.team summary::after{content:"＋";color:var(--green)}.team[open] summary::after{content:"−"}.team .body{margin-top:10px;border-left:3px solid #83b9a2;padding:4px 10px;overflow-wrap:anywhere}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:13px;font-weight:700;background:#e6f4ea;color:#17533e}.badge.wait{background:#fff1d2;color:#674409}.signal{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.signal:last-child{border:0}.note{font-size:13px;color:var(--muted)}.notice{margin:12px 0;color:#145642;font-weight:650;min-height:1.4em}details.block{padding:13px 15px;margin-top:12px}summary{cursor:pointer}ul{padding-left:20px;margin:9px 0}li{margin:6px 0}.section-title{margin-bottom:5px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+@media(max-width:730px){.stage{grid-template-columns:1fr}.revision{grid-template-columns:1fr 1fr}.revision>div:last-child{grid-column:1/-1}}
+[hidden]{display:none!important}.workspace{margin:18px 0}.picker{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.picker label{flex:1 1 270px;min-width:0}.picker select{width:100%}input,select,textarea{font:inherit;color:var(--text);border:1px solid #aebfb4;border-radius:7px;background:#fff;padding:8px 10px;width:100%}textarea{resize:vertical}label{display:block;font-weight:650;font-size:14px}label input,label select,label textarea{display:block;margin-top:3px;font-weight:400}.capture{margin:18px 0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.fields .wide{grid-column:1/-1}.task-fields{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:12px}.task-fields label{margin:6px 0}.mail-text,.team .body p{white-space:pre-wrap;overflow-wrap:anywhere}.reply label{margin:8px 0}.revision,.stage,#case-title,#lead{overflow-wrap:anywhere}#notice{scroll-margin:20px}@media(max-width:600px){.fields{grid-template-columns:1fr}}
+.project-intro{margin:18px 0 14px;padding:13px 16px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;background:var(--paper)}.project-intro h2{margin:4px 0}.project-intro p{max-width:84ch}</style></head>
+<body><main>
+<header><div class="wordmark">↳ Änderungsstand</div><span class="tag">Lokale Anwendung</span></header>
+<section class="project-intro" aria-labelledby="project-intro-title">
+<p class="eyebrow">01 / Übungsprojekt · Industrie</p>
+<h2 id="project-intro-title">Was gilt für dieses Los?</h2>
+<p>Der Kunde schickt eine neue Revision, aber der Auftrag läuft bereits. Wir wollten ausprobieren, wie man in einem Vorgang sieht, welche Revision noch gilt, wer die Änderung prüfen muss und wo die Belege liegen.</p>
+<p class="note">Lokaler Übungsprototyp mit fiktivem Beispielfall. Ohne KI, ERP-Anbindung oder automatische Freigabe.</p>
+</section>
+<div class="workspace picker"><label for="case-picker">Vorgang öffnen<select id="case-picker"><option value="4711">Auftrag 4711 · Beispielfall</option></select></label><button type="button" class="primary" id="new-case" aria-expanded="false" aria-controls="capture">+ Änderung erfassen</button></div>
+<p id="notice" class="notice" aria-live="polite">Vorgang wird geladen …</p>
+<form id="capture" class="panel capture" hidden>
+<div class="bar"><h2>Änderung erfassen</h2><button type="button" id="fill-example">Beispiel einsetzen</button></div>
+<div class="fields">
+<label class="wide">Kundenmail (Text)<textarea id="mail" name="mail" maxlength="4000" rows="4" required placeholder="Kopiere hier den Wortlaut der Kundenanfrage hinein."></textarea></label>
+<label>Auftragsnummer<input name="order" maxlength="60" required></label>
+<label>Kurzbeschreibung<input name="title" maxlength="120" required></label>
+<label>Betroffenes Los<input name="lot" maxlength="60" required></label>
+<label>Für dieses Los aktuell geltende Revision<input name="effective" maxlength="30" required placeholder="z. B. B"></label>
+<label>Angefragte Revision<input name="revision" maxlength="30" required placeholder="z. B. C"></label>
+</div>
+<fieldset id="task-fields" class="task-fields"><legend>Wer muss was prüfen?</legend><p class="note">Nur betroffene Teams ausfüllen. Leere Felder bleiben außen vor.</p></fieldset>
+<div class="actions"><button id="save-case" type="submit" class="primary">Vorgang speichern</button><button type="button" id="cancel-case">Abbrechen</button></div>
+</form>
+<section id="case-view" hidden aria-labelledby="case-title">
+<p class="eyebrow" id="case-label" style="margin-top:19px"></p>
+<div class="bar"><h1 id="case-title">Kundenänderung</h1><button id="incoming" class="primary" disabled>Rev. D simulieren</button></div>
+<p class="lead" id="lead"></p>
+<div class="revision" aria-label="Revisionsstand">
+<div><span class="eyebrow">Geltender Stand</span><b id="effective"></b><p id="effective-lot"></p></div>
+<div><span class="eyebrow">Kundenanfrage</span><b id="pending"></b><p id="requested-lot"></p></div>
+<div class="warn"><span class="eyebrow">Wirksamkeit</span><b id="gate"></b><p id="gate-note"></p></div>
+</div>
+<div class="stage">
+<section class="panel"><div class="summary"><h2>Wer muss noch handeln?</h2><strong id="count" aria-live="polite"></strong></div><div class="rows" id="teams"></div></section>
+<aside class="panel"><h2 class="section-title">Was blockiert?</h2><div id="blocks"></div>
+<details class="block"><summary>Vorgangsverlauf ansehen</summary><ul id="history"></ul></details><p class="note">Gesehen ≠ bestätigt. Das Tool löst keine Arbeitsaufträge aus und gibt kein Los frei.</p></aside>
+</div>
+<details class="block" id="mail-source" hidden><summary>Quelle: Kundenmail ansehen</summary><p class="mail-text" id="mail-text"></p></details>
+</section>
+<footer class="note">Vorgänge und Verlauf werden in SQLite auf diesem Rechner gespeichert. Keine automatische Freigabe, kein ERP, keine KI, kein Upload.</footer>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+let state=null,busy=false;
+const opened=new Set(), drafts=new Map();
+const labels={sales:"Vertrieb",engineering:"Konstruktion",buy:"Einkauf",shop:"Fertigung",quality:"Qualität"};
+function node(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
+function notice(text){$("notice").textContent=text;}
+function capture(open){
+ $("capture").hidden=!open;$("case-view").hidden=open||!state;
+ $("new-case").setAttribute("aria-expanded",String(open));
+ (open?$("mail"):$("new-case")).focus();
+}
+function caseUrl(id){return "/api/case?id="+id;}
+async function json(url, payload){
+ const response=await fetch(url,payload===undefined?{cache:"no-store"}:
+   {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const data=await response.json();
+ if(response.status===409 && data.state)return {conflict:true,state:data.state};
+ if(!response.ok)throw Error(data.error||"Vorgang konnte nicht geladen werden.");
+ return data;
+}
+function addOption(c){
+ let option=Array.from($("case-picker").options).find(o=>o.value===String(c.id));
+ if(!option){option=node("option");option.value=c.id;$("case-picker").prepend(option);}
+ option.textContent="Auftrag "+c.order+" · "+c.lot+" · "+c.title;
+}
+async function request(action,id=state?.case_id||4711){
+ if(busy||(!state&&action))return;
+ busy=true; $("case-picker").disabled=true;
+ try{
+  const data=await json(caseUrl(id),action?{...action,version:state.version}:undefined);
+  if(!action && id!==(state?.case_id||4711)){opened.clear();drafts.clear();$("mail-source").open=false;}
+  if(data.conflict){state=data.state;notice("Stand war veraltet. Aktueller Vorgang wurde geladen; bitte erneut prüfen.");}
+  else {state=data;if(action?.id&&action.action!=="seen")drafts.delete(action.id);notice(action?"Rückmeldung gespeichert.":"Vorgang geladen.");}
+ }catch(e){notice("Nicht gespeichert oder geladen: "+e.message);}
+ finally{
+  busy=false;$("case-picker").disabled=false;
+  if(state){
+   $("case-picker").value=state.case_id||4711;history.replaceState(null,"","#"+(state.case_id||4711));render();
+   if(action?.id)document.querySelector('[data-team="'+action.id+'"] summary')?.focus();
+  }
+ }
+}
+function record(id,kind){
+ const entry=document.querySelector('[data-team="'+id+'"]');
+ if(entry?.open)opened.add(id);
+ request({id,action:kind,...(["confirm","note"].includes(kind)?drafts.get(id):{} )});
+}
+function render(){
+ const {revision,teams,history}=state;
+ const demo=!state.case_id, lot=demo?"L-019":state.lot;
+ $("case-view").hidden=!$("capture").hidden;
+ $("incoming").hidden=!demo;$("incoming").disabled=busy||revision==="D";
+ $("case-label").textContent=demo?"Auftrag 4711 / Pumpenmodul · Beispielfall":"Auftrag "+state.order+" / Los "+lot;
+ $("case-title").textContent=demo?"Kundenänderung":state.title;
+ $("effective").textContent="Rev. "+(demo?"B":state.effective);
+ $("effective-lot").textContent=demo?"Los L-018 läuft unverändert.":"Geltender Stand für Los "+lot+".";
+ $("requested-lot").textContent="Vorgesehen für Los "+lot+".";
+ $("mail-source").hidden=demo;$("mail-text").textContent=demo?"":state.mail;
+ $("pending").textContent="Rev. "+revision;
+ $("lead").textContent=!demo?"Die Anfrage ändert den geltenden Stand nicht.":revision==="D"?"Rev. D präzisiert die Position des DataMatrix-Codes am Modul.":"Der Kunde fordert eine Seriennummer je Modul. Bisher wird nur der Karton per Charge gekennzeichnet.";
+ const open=teams.filter(x=>!x.confirmed);
+ $("count").textContent=open.length+" von "+teams.length+" offen";
+ $("gate").textContent=open.length?"Noch nicht umstellen":"Freigabeentscheidung offen";
+ $("gate-note").textContent=open.length?"Rückmeldungen fehlen. Rev. "+revision+" ist für Los "+lot+" noch nicht wirksam.":"Alle Rückmeldungen da. Noch offen: Freigabe im führenden System und Nachweis der ersten Anwendung für Los "+lot+".";
+ $("blocks").replaceChildren(...(open.length?open.map(t=>{const el=node("p",t.team+": "+t.question);el.className="signal";return el;}):[node("p","Keine Rückmeldung mehr offen. Das Los wurde nicht freigegeben.")]));
+ $("history").replaceChildren(...[...history].reverse().map(x=>node("li",x)));
+ $("teams").replaceChildren(...teams.map(t=>{
+  const d=node("details");d.className="team";d.dataset.team=t.id;d.open=opened.has(t.id);
+  d.addEventListener("toggle",()=>{if(d.isConnected){if(d.open)opened.add(t.id);else opened.delete(t.id);}});
+  const s=node("summary"), row=node("span");row.className="row";
+  const name=node("span");name.append(node("strong",t.team),node("p",t.question));
+  const badge=node("span",t.confirmed?(t.carried?"Bestätigt aus C":"Bestätigt"):t.decision?"In Klärung":t.seen?"Gesehen · offen":"Offen");badge.className="badge"+(t.confirmed?"":" wait");row.append(name,badge);s.append(row);
+  const body=node("div");body.className="body";if(t.decision&&!demo)body.append(node("strong","Letzte Rückmeldung"),node("p",t.decision));if(t.proof)body.append(node("strong","Beleg"),node("p",t.proof));if(t.decision&&demo)body.append(node("p",t.decision));
+  if(t.carried)body.append(node("p","Aus Rev. C übernommen: Diese Änderung betrifft den Prüfpunkt nicht."));
+  const actions=node("div");actions.className="actions";
+  if(!t.seen){const b=node("button","Als gesehen markieren");b.dataset.action="seen";b.disabled=busy;b.addEventListener("click",()=>record(t.id,"seen"));actions.append(b);}
+  if(!t.confirmed&&!demo){
+   const f=node("form");f.className="reply";
+   const reply=node("textarea"),ref=node("input");
+   reply.name="reply";reply.rows=2;reply.required=true;reply.maxLength=1500;reply.value=drafts.get(t.id)?.reply||"";
+   ref.name="evidence";ref.maxLength=300;ref.placeholder="z. B. Arbeitsauftrag FA-019, Kommentar vom 10.12.";ref.value=drafts.get(t.id)?.evidence||"";
+   const rl=node("label","Rückmeldung"),el=node("label","Beleg oder Referenz (Pflicht beim Abschließen)");
+   rl.append(reply);el.append(ref);f.append(rl,el);
+   const btns=node("div");btns.className="actions";
+   for(const [kind,label] of [["note","In Klärung speichern"],["confirm","Prüfpunkt abschließen"]]){
+    const b=node("button",label);b.type="submit";b.value=kind;b.dataset.action=kind;
+    if(kind==="confirm")b.className="primary";
+    btns.append(b);
+   }
+   f.append(btns);
+   f.addEventListener("input",()=>drafts.set(t.id,{reply:reply.value,evidence:ref.value}));
+   f.addEventListener("submit",e=>{
+    e.preventDefault();const kind=e.submitter?.value||"note";
+    if(!reply.value.trim() || (kind==="confirm"&&!ref.value.trim())){
+     notice("Bitte Rückmeldung eingeben. Beim Abschließen ist auch ein Beleg nötig.");return;
+    }
+    drafts.set(t.id,{reply:reply.value,evidence:ref.value});record(t.id,kind);
+   });
+   body.append(f);
+  }
+  if(!t.confirmed&&demo){const b=node("button","Rückmeldung simulieren");b.dataset.action="confirm";b.disabled=busy;b.addEventListener("click",()=>record(t.id,"confirm"));actions.append(b);}
+  body.append(actions);d.append(s,body);return d;
+ }));
+}
+$("incoming").addEventListener("click",()=>request({action:"revision"}));
+$("new-case").addEventListener("click",()=>{if(!busy)capture($("capture").hidden);});
+$("cancel-case").addEventListener("click",()=>{if(!busy)capture(false);});
+$("case-picker").addEventListener("change",()=>{capture(false);request(undefined,Number($("case-picker").value));});
+for(const [key,name] of Object.entries(labels)){
+ const l=node("label",name), i=node("input");
+ i.name="task_"+key;i.maxLength=300;i.placeholder="Kein Prüfauftrag";l.append(i);$("task-fields").append(l);
+}
+$("fill-example").addEventListener("click",()=>{
+ if(busy)return;
+ const fields=$("capture").elements;
+ const examples={order:"4720",title:"Neue Zeichnung für Pumpenträger",lot:"L-019",effective:"B",revision:"C",mail:"Hallo, bitte für Auftrag 4720 ab Los L-019 die Zeichnung Rev. C verwenden. Los L-018 bleibt unverändert. Bitte kurz bestätigen, ob das noch möglich ist. (Fiktives Beispiel)",task_buy:"Sind Teile nach Rev. B für L-019 schon bestellt?",task_shop:"Ist der Arbeitsauftrag für L-019 noch umstellbar?"};
+ for(const [key,value] of Object.entries(examples))if(!fields[key].value.trim())fields[key].value=value;
+});
+$("capture").addEventListener("submit",async e=>{
+ e.preventDefault();if(busy)return;
+ const f=new FormData(e.target), tasks={};
+ for(const key of Object.keys(labels)){const q=f.get("task_"+key).trim();if(q)tasks[key]=q;}
+ const values=Object.fromEntries(["order","title","lot","effective","revision","mail"].map(k=>[k,f.get(k)]));
+ busy=true;$("save-case").disabled=true;$("case-picker").disabled=true;
+ try {
+  state=await json("/api/cases",{...values,tasks});
+  opened.clear();drafts.clear();$("mail-source").open=false;
+  addOption({id:state.case_id,order:state.order,lot:state.lot,title:state.title});
+  $("case-picker").value=state.case_id;history.replaceState(null,"","#"+state.case_id);e.target.reset();capture(false);render();
+  $("case-title").tabIndex=-1;$("case-title").focus();
+  notice("Vorgang gespeichert. Die neue Revision ist noch nicht freigegeben.");
+ } catch(error) {notice(error.message);$("notice").scrollIntoView({block:"nearest"});}
+ finally {busy=false;$("save-case").disabled=false;$("case-picker").disabled=false;}
+});
+async function start(){
+ try{(await json("/api/cases")).forEach(addOption);}catch(e){notice("Vorgangsliste nicht verfügbar: "+e.message);}
+ const id=Number(location.hash.slice(1));
+ await request(undefined,Array.from($("case-picker").options).some(o=>Number(o.value)===id)?id:4711);
+}
+start();
+</script></body></html>

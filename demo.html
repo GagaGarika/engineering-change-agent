@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering Change Agent · Local demo</title>
+<style>
+:root{color-scheme:dark;--panel:#172330;--line:#344655;--mint:#9aefcf}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#101721;color:#edf5fa;font:16px/1.5 system-ui,sans-serif}main{max-width:1070px;margin:auto;padding:clamp(18px,4vw,48px)}small,.meta,label{color:#a7bac9}h1{font-size:clamp(32px,5vw,51px);line-height:1.04;margin:.25em 0}h2{font-size:25px;margin:12px 0 2px}.lead{color:#bccbd5;margin:6px 0 19px}.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 18px}.flow li{display:flex;align-items:flex-start;gap:11px;padding:13px 10px;border:1px solid var(--line);border-radius:11px;background:#15212c;position:relative}.flow li:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:11px;color:var(--mint);z-index:1}.flow span{font-size:12px;line-height:24px;padding:0 5px;border-radius:4px;background:#26473f;color:var(--mint)}.flow small{display:block;overflow-wrap:anywhere}.flow b{font-size:15px}.workspace,section,.drawer{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:16px;margin:0 0 12px}.selector{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.summary{margin:5px 0 10px}.count{color:var(--mint);font-size:14px;font-weight:700}.check-list{list-style:none;margin:8px 0;padding:0}.check-list li{border-top:1px solid var(--line);padding:10px 0}.row-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.owner{display:block;color:var(--mint);font-size:12px;font-weight:750}.task-text{margin:0}.proof{margin:3px 0 0}.proof summary{font-size:14px;color:#afd7ee;text-decoration:underline;text-underline-offset:3px}.proof p{white-space:pre-wrap;overflow-wrap:anywhere;background:#101721;color:#c5d6e0;border-radius:7px;margin:6px 0;padding:10px}summary{cursor:pointer}.drawer[open]>summary{margin-bottom:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8d5e0}strong{color:var(--mint)}select,button,input{font:inherit;border:1px solid #596f80;border-radius:7px;padding:6px 9px;color:#edf5fa;background:#172534;max-width:100%}button{cursor:pointer;margin:4px}button:hover,select:hover{border-color:var(--mint)}.meta{font-size:13px}.count,.summary{overflow-wrap:anywhere}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+@media(max-width:580px){.flow{grid-template-columns:1fr;gap:6px}.flow li{padding:7px 10px}.flow li:not(:last-child)::after{content:"";}.row-main{grid-template-columns:1fr;gap:5px}.row-main select{justify-self:start}}
+</style>
+<main><header><small>ENGINEERING CHANGE AGENT · LOKALE DEMO</small>
+<h1>Änderungen prüfen</h1><p class="lead">Sieh, was sich ändert, und arbeite die betroffenen Punkte ab.</p>
+<ol class="flow" aria-label="Prüfablauf">
+<li><span>01</span><div><b>Änderung kommt rein</b><small id="flow-change">Änderung auswählen</small></div></li>
+<li><span>02</span><div><b>Was ist betroffen?</b><small id="flow-impact"></small></div></li>
+<li><span>03</span><div><b>Checkliste abarbeiten</b><small id="flow-progress"></small></div></li>
+</ol></header>
+<section class="workspace" aria-labelledby="check-title">
+<div class="selector"><label for="case">Beispielfall</label><select id="case"><option value="0">01 · Engere Toleranz / alter Prüfplan</option><option value="1">02 · Zeichnung und Prüfplan stimmen überein</option><option value="2">03 · Prüfplan fehlt</option><option value="3" selected>04 · Pumpenmodul / Rückverfolgbarkeit</option></select></div>
+<h2 id="check-title">Prüfcheckliste</h2><p id="change-summary" class="summary"></p>
+<div id="check-progress" class="count" aria-live="polite"></div><ul id="check-list" class="check-list"></ul>
+<p id="save-note" class="meta">Nur für diese Demo: Erledigt bedeutet geprüft, nicht freigegeben.</p>
+</section>
+<details class="drawer"><summary>Quelldokumente und technischer Befund</summary><section class="grid" aria-label="Source documents"><div><strong id="beforeTitle">Drawing before</strong><pre id="before"></pre></div><div><strong id="afterTitle">Drawing after</strong><pre id="after"></pre></div><div><strong id="planTitle">Inspection plan</strong><pre id="plan"></pre></div></section><section><strong id="status"></strong><p id="detail"></p><small>Source fields: <span id="sources"></span></small><ul id="tasks" hidden></ul><p class="meta" id="unknown" hidden></p></section></details>
+<details class="drawer"><summary>Simulierte Übergabe und Rückmeldung</summary><section><strong>Human handoff</strong><p id="state" aria-live="polite"></p><button id="queue"></button><label for="note" id="noteLabel" hidden>Simulated response</label><input id="note" placeholder="e.g. Quality will revise IP-001" hidden><button id="record" hidden>Record response</button><ol id="log"></ol><p class="meta">Synthetic data. Rules only, no language model. Nothing is sent, released or changed in an external system. The activity log resets on reload.</p></section></details>
+<p class="meta">Fiktive Beispiele · Regeln statt KI · Keine Datenübertragung oder Freigabe</p>
+</main><script src="checklist.js"></script><script src="change-core.js"></script><script src="examples/pump-module.js"></script><script>
+"use strict";
+const cases=[{"part":"mounting-bracket","previous":{"revision":"B","tolerance_mm":0.2},"current":{"revision":"C","tolerance_mm":0.1},"inspection_plan":{"id":"IP-001","drawing_revision":"B","tolerance_mm":0.2}},{"part":"cover-plate","previous":{"revision":"B","tolerance_mm":0.2},"current":{"revision":"C","tolerance_mm":0.2},"inspection_plan":{"id":"IP-002","drawing_revision":"C","tolerance_mm":0.2}},{"part":"spacer","previous":{"revision":"B","tolerance_mm":0.2},"current":{"revision":"C","tolerance_mm":0.1},"inspection_plan":null}];
+cases.push(pumpCase);
+const $=id=>document.getElementById(id);
+if(typeof location!=="undefined" && location.hash==="#pump") $("case").value="3";
+const histories=cases.map(()=>[]);
+function render(){
+ const i=Number($("case").value), data=cases[i], result=assess(data), log=histories[i];
+ const fmt=d=>d.revision+" | tolerance ±"+d.tolerance_mm.toFixed(2)+" mm";
+ const trace=data.kind==="traceability";
+ $("beforeTitle").textContent=trace?"Prior requirement":"Drawing before";
+ $("afterTitle").textContent=trace?"New requirement":"Drawing after";
+ $("planTitle").textContent=trace?"Work instruction":"Inspection plan";
+ const excerpt=d=>d.ref+"\n"+d.text;
+ $("before").textContent=trace ? excerpt(data.before) : fmt(data.previous);
+ $("after").textContent=trace ? excerpt(data.after) : fmt(data.current);
+ $("plan").textContent=trace ? excerpt(data.instruction) : (data.inspection_plan ? data.inspection_plan.id+" | "+fmt({...data.inspection_plan,revision:data.inspection_plan.drawing_revision}) : "No document provided");
+ const tasks=result.tasks??[];
+ $("tasks").hidden=!tasks.length;
+ $("tasks").replaceChildren(...tasks.map(task=>{const el=document.createElement("li");el.textContent=task.owner+": "+task.action+" Evidence: "+task.evidence;return el;}));
+ $("unknown").hidden=!result.unknown; $("unknown").textContent=result.unknown?"Open question: "+result.unknown:"";
+ if(typeof renderChecklist==="function") renderChecklist(data,result,$);
+ $("status").textContent=result.status; $("detail").textContent=result.detail; $("sources").textContent=result.sources.join(" · ");
+ $("queue").hidden=log.length>0 || result.status==="NO FINDING"; $("queue").textContent=result.status==="BLOCKED"?"Request missing document (local)":trace?"Create Production & Quality review (local)":"Create Quality review (local)";
+ $("state").textContent=log.at(-1)?.state ?? (result.status==="REVIEW"?(trace?"Ready to route to Production & Quality":"Ready to route to Quality"):result.status==="BLOCKED"?"Waiting for evidence":"No task required");
+ for(const id of ["note","noteLabel","record"]) $(id).hidden=log.length!==1;
+ $("log").replaceChildren(...log.map(entry=>{const el=document.createElement("li");el.textContent=entry.state+(entry.note?" — "+entry.note:"");return el;}));
+}
+$("case").addEventListener("change",()=>{$("note").value="";render();});
+$("queue").addEventListener("click",()=>{
+ const i=Number($("case").value), status=assess(cases[i]).status;
+ if(histories[i].length || status==="NO FINDING")return;
+ histories[i].push({state:transition(status,status==="REVIEW"?"queue":"request","",cases[i].kind)});render();
+});
+$("record").addEventListener("click",()=>{
+ const i=Number($("case").value), note=$("note").value.trim();
+ if(!note || histories[i].length!==1)return;
+ histories[i].push({state:transition(assess(cases[i]).status,"record",note),note});$("note").value="";render();
+});
+render();
+</script></html>

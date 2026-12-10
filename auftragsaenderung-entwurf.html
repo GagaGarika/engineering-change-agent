@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auftrag 4711 | Änderungsstand</title>
+<style>
+:root{color-scheme:light;--text:#142722;--muted:#4e6259;--line:#d7e1d9;--green:#14604a;--paper:#fff;--bg:#f4f6f1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.48 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:28px clamp(16px,4vw,48px) 44px}header,.bar,.row,.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:18px}.wordmark{font-weight:780}.tag,.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:760;color:var(--muted)}.tag{border:1px solid var(--line);border-radius:100px;padding:5px 10px}h1{font-size:clamp(34px,6vw,63px);letter-spacing:-.055em;line-height:1.04;margin:17px 0 6px}h2{font-size:23px;margin:0}p{margin:4px 0}.lead,.muted{color:var(--muted)}.revision{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10px;margin:23px 0 14px}.revision>div,.panel,details.block{background:var(--paper);border:1px solid var(--line);border-radius:12px}.revision>div{padding:15px}.revision b{display:block;font-size:21px;margin:3px 0}.revision .warn{background:#fff5de;border-color:#ead3a2}.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}.panel{padding:18px}button{border:1px solid #aebfb4;background:#fff;color:var(--text);border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}.primary{background:#165440;color:#fff;border-color:#165440;font-weight:690}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #187259;outline-offset:3px}.rows{margin:10px 0 0}.team{border-top:1px solid var(--line);padding:11px 0}.team p{color:var(--muted);font-size:14px}.team summary{cursor:pointer;list-style:none;padding:0}.team summary::-webkit-details-marker{display:none}.team summary::after{content:"＋";color:var(--green)}.team[open] summary::after{content:"−"}.team .body{margin-top:10px;border-left:3px solid #83b9a2;padding:4px 10px;overflow-wrap:anywhere}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:13px;font-weight:700;background:#e6f4ea;color:#17533e}.badge.wait{background:#fff1d2;color:#674409}.signal{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.signal:last-child{border:0}.note{font-size:13px;color:var(--muted)}.notice{margin:12px 0;color:#145642;font-weight:650;min-height:1.4em}details.block{padding:13px 15px;margin-top:12px}summary{cursor:pointer}ul{padding-left:20px;margin:9px 0}li{margin:6px 0}.section-title{margin-bottom:5px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+@media(max-width:730px){.stage{grid-template-columns:1fr}.revision{grid-template-columns:1fr 1fr}.revision>div:last-child{grid-column:1/-1}}
+</style></head>
+<body><main>
+<header><div class="wordmark">↳ Änderungsstand</div><span class="tag">Interaktiver Entwurf · fiktiver Fall</span></header>
+<p class="eyebrow" style="margin-top:19px">Auftrag 4711 / Pumpenmodul</p>
+<div class="bar"><h1>Kundenänderung</h1><button id="incoming" class="primary">Rev. D simulieren</button></div>
+<p class="lead" id="lead"></p>
+<div class="revision" aria-label="Revisionsstand">
+<div><span class="eyebrow">Aktuell in Fertigung</span><b>Rev. B</b><p>Los L-018 läuft unverändert.</p></div>
+<div><span class="eyebrow">Kundenanfrage</span><b id="pending"></b><p>Vorgesehen für Los L-019.</p></div>
+<div class="warn"><span class="eyebrow">Wirksamkeit</span><b id="gate"></b><p id="gate-note"></p></div>
+</div>
+<div class="stage">
+<section class="panel"><div class="summary"><h2>Wer muss noch handeln?</h2><strong id="count" aria-live="polite"></strong></div><div class="rows" id="teams"></div></section>
+<aside class="panel"><h2 class="section-title">Was blockiert?</h2><div id="blocks"></div>
+<details class="block"><summary>Revisionsverlauf ansehen</summary><ul id="history"></ul></details><p class="note">Gesehen ≠ bestätigt. Das Tool löst keine Arbeitsaufträge aus und gibt kein Los frei.</p></aside>
+</div>
+<p id="notice" class="notice" aria-live="polite"></p>
+<footer class="note">Klickmodell mit Beispieldaten. Kein ERP, keine KI, kein Upload. Änderungen gelten nur bis zum Neuladen.</footer>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+const base=[
+{id:"sales",team:"Vertrieb",question:"Mehrkosten und Termin mit Kunden geklärt?",proof:"Kundenmail K-217 · 10.12. · Mehrkosten und Liefertermin 18.01. für L-019 bestätigt.",confirmed:true,seen:true},
+{id:"engineering",team:"Konstruktion",question:"Zeichnungsstand und Einsatzlos festgelegt?",proof:"Zeichnung Z-4711 Rev. C · Änderungsvermerk 07 · Seriennummer je Modul; Einsatz vorgesehen ab L-019.",confirmed:true,seen:true},
+{id:"buy",team:"Einkauf",question:"Was passiert mit den bereits bestellten Etiketten?",proof:"Bestellung PO-5532 · Position 10 · 500 Chargenetiketten für das bisherige Verfahren bestellt.",confirmed:false,seen:false},
+{id:"shop",team:"Fertigung",question:"Ist der Arbeitsauftrag für L-019 auf dem richtigen Stand?",proof:"Arbeitsauftrag FA-019 · L-019 · aktuell Rev. B; Umstellung auf Modulkennzeichnung nicht bestätigt.",confirmed:false,seen:true}
+];
+let revision="C", teams=base.map(x=>({...x})), history=["Rev. B gilt für das laufende Los L-018.","Rev. C angefragt: Modulkennzeichnung statt Karton-Charge.","Rev. C: Vertrieb und Konstruktion bestätigt."];
+const opened=new Set();
+function node(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
+function record(id,kind){
+ const t=teams.find(x=>x.id===id);
+ if(!t || t.confirmed || (kind==="seen"&&t.seen))return;
+ t.seen=true;
+ if(kind==="confirm"){t.confirmed=true; t.decision="Fiktive Rückmeldung: "+({buy:"Restbestand geklärt; Modulkennzeichnung separat beschafft.",shop:"Arbeitsvorbereitung bestätigt den vorbereiteten Stand für L-019.",engineering:"Zeichnung und Loszuordnung für die angefragte Revision geprüft.",sales:"Preis und Termin im Beispiel bestätigt."})[id];}
+ history.push("Rev. "+revision+" · "+t.team+" · "+(t.decision||"gesehen, noch nicht bestätigt"));
+ $("notice").textContent=t.team+": "+(t.confirmed?"Rückmeldung erfasst.":"Als gesehen markiert. Der Punkt bleibt offen.");
+ render();
+ const summary=document.querySelector('[data-team="'+id+'"] summary');if(summary)summary.focus();
+}
+function render(){
+ $("pending").textContent="Rev. "+revision;
+ $("lead").textContent=revision==="D"?"Rev. D präzisiert die Position des DataMatrix-Codes am Modul.":"Der Kunde fordert eine Seriennummer je Modul. Bisher wird nur der Karton per Charge gekennzeichnet.";
+ const open=teams.filter(x=>!x.confirmed);
+ $("count").textContent=open.length+" von "+teams.length+" offen";
+ $("gate").textContent=open.length?"L-019 nicht umstellen":"Freigabeentscheidung offen";
+ $("gate-note").textContent=open.length?"Rückmeldungen fehlen. Rev. "+revision+" ist für L-019 noch nicht wirksam.":"Alle Rückmeldungen da. Noch offen: Freigabe im führenden System und Nachweis der ersten Anwendung für L-019.";
+ $("blocks").replaceChildren(...(open.length?open.map(t=>{const el=node("p",t.team+": "+t.question);el.className="signal";return el;}):[node("p","Keine Rückmeldung mehr offen. Das Los wurde nicht freigegeben.")]));
+ $("history").replaceChildren(...[...history].reverse().map(x=>node("li",x)));
+ $("teams").replaceChildren(...teams.map(t=>{
+  const d=node("details");d.className="team";d.dataset.team=t.id;d.open=opened.has(t.id);
+  d.addEventListener("toggle",()=>d.open?opened.add(t.id):opened.delete(t.id));
+  const s=node("summary"), row=node("span");row.className="row";
+  const name=node("span");name.append(node("strong",t.team),node("p",t.question));
+  const badge=node("span",t.confirmed?(t.carried?"Bestätigt aus C":"Bestätigt"):t.seen?"Gesehen · offen":"Offen");badge.className="badge"+(t.confirmed?"":" wait");row.append(name,badge);s.append(row);
+  const body=node("div");body.className="body";body.append(node("strong","Beleg"),node("p",t.proof));if(t.decision)body.append(node("p",t.decision));
+  if(t.carried)body.append(node("p","Aus Rev. C übernommen: Diese Änderung betrifft den Prüfpunkt nicht."));
+  const actions=node("div");actions.className="actions";
+  if(!t.seen){const b=node("button","Als gesehen markieren");b.dataset.action="seen";b.addEventListener("click",()=>record(t.id,"seen"));actions.append(b);}
+  if(!t.confirmed){const b=node("button","Rückmeldung simulieren");b.dataset.action="confirm";b.addEventListener("click",()=>record(t.id,"confirm"));actions.append(b);}
+  body.append(actions);d.append(s,body);return d;
+ }));
+}
+$("incoming").addEventListener("click",()=>{
+ if(revision==="D")return;
+ teams=teams.map(t=>{
+  if(t.id==="engineering"||t.id==="shop"){
+   if(t.confirmed)history.push("Rev. C · "+t.team+" · Bestätigung bleibt im Verlauf; unter D erneut zu prüfen.");
+   const {decision,...previous}=t;
+   return {...previous,confirmed:false,seen:false,proof:t.id==="engineering"?"Kundenmail K-221 + Zeichnung Z-4711 Rev. D · Codeposition auf Anlagefläche präzisiert; Einsatzlos erneut bestätigen.":"Kundenmail K-221 · geänderte Codeposition. Arbeitsauftrag FA-019 muss erneut gegen Rev. D geprüft werden."};
+  }
+  return {...t,carried:t.confirmed};
+ });
+ revision="D";
+ history.push("Rev. D angefragt · Codeposition geändert. Nur Konstruktion und Fertigung neu prüfen. Preis, Termin und Etikettenbedarf laut K-221 unverändert.");
+ $("notice").textContent="Revision D eingegangen. Konstruktion und Fertigung müssen neu prüfen; Vertrieb und Einkauf behalten ihren Stand.";
+ $("incoming").disabled=true;render();
+});
+render();
+</script></body></html>
