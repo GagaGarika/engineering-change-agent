@@ -44,7 +44,7 @@ def team(state, id):
 class Integration(unittest.TestCase):
     def test_ui_and_api_are_local_only(self):
         with tempfile.TemporaryDirectory() as folder, process(Path(folder)/"test.db") as url:
-            self.assertIn(b"Vorgang wird geladen",req(url,"/")[1])
+            self.assertIn(b"Loading case",req(url,"/")[1])
             self.assertEqual(req(url,"/auftragsserver.py")[0],404)
             self.assertEqual(req(url,event={"version":0,"action":"revision"},origin="https://invalid.example")[0],403)
             self.assertEqual(req(url,event={"version":0,"action":"release"})[0],400)
@@ -71,7 +71,7 @@ class Integration(unittest.TestCase):
                 self.assertTrue(team(updated,"sales")["carried"])
                 self.assertFalse(team(updated,"engineering")["confirmed"])
                 self.assertIn("Rev. D",team(updated,"engineering")["proof"])
-                self.assertIn("Restbestand", " ".join(updated["history"]))
+                self.assertIn("Remaining stock", " ".join(updated["history"]))
             with process(db) as url:
                 self.assertEqual(json.loads(req(url)[1]),updated)
                 self.assertEqual(req(url,event={"version":3,"action":"revision"})[0],409)
@@ -81,7 +81,7 @@ class Integration(unittest.TestCase):
 
 
     def test_create_and_track_actual_cases_without_touching_demo(self):
-        data = {"order":"4720","title":"Neue Zeichnung","lot":"L-019","effective":"B","revision":"C",
+        data = {"order":"4720","title":"Neue Drawing","lot":"L-019","effective":"B","revision":"C",
                 "mail":"Hallo, bitte für L-019 Rev. C.\nDanke <J.>","tasks":{"buy":"Teile bestellt?","shop":"Umstellung möglich?"}}
         with tempfile.TemporaryDirectory() as folder:
             db=Path(folder)/"test.db"

@@ -11,12 +11,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SEED = json.loads("{\"version\":0,\"revision\":\"C\",\"teams\":[{\"id\":\"sales\",\"team\":\"Vertrieb\",\"question\":\"Mehrkosten und Termin mit Kunden geklärt?\",\"proof\":\"Kundenmail K-217 · 10.12. · Mehrkosten und Liefertermin 18.01. für L-019 bestätigt.\",\"confirmed\":true,\"seen\":true},{\"id\":\"engineering\",\"team\":\"Konstruktion\",\"question\":\"Zeichnungsstand und Einsatzlos festgelegt?\",\"proof\":\"Zeichnung Z-4711 Rev. C · Änderungsvermerk 07 · Seriennummer je Modul; Einsatz vorgesehen ab L-019.\",\"confirmed\":true,\"seen\":true},{\"id\":\"buy\",\"team\":\"Einkauf\",\"question\":\"Was passiert mit den bereits bestellten Etiketten?\",\"proof\":\"Bestellung PO-5532 · Position 10 · 500 Chargenetiketten für das bisherige Verfahren bestellt.\",\"confirmed\":false,\"seen\":false},{\"id\":\"shop\",\"team\":\"Fertigung\",\"question\":\"Ist der Arbeitsauftrag für L-019 auf dem richtigen Stand?\",\"proof\":\"Arbeitsauftrag FA-019 · L-019 · aktuell Rev. B; Umstellung auf Modulkennzeichnung nicht bestätigt.\",\"confirmed\":false,\"seen\":true}],\"history\":[\"Rev. B gilt für das laufende Los L-018.\",\"Rev. C angefragt: Modulkennzeichnung statt Karton-Charge.\",\"Rev. C: Vertrieb und Konstruktion bestätigt.\"]}")
+SEED = json.loads("{\"version\":0,\"revision\":\"C\",\"teams\":[{\"id\":\"sales\",\"team\":\"Sales\",\"question\":\"Have extra costs and delivery timing been agreed with the customer?\",\"proof\":\"Customer email K-217 · December 10 · extra costs and January 18 delivery for L-019 confirmed.\",\"confirmed\":true,\"seen\":true},{\"id\":\"engineering\",\"team\":\"Engineering\",\"question\":\"Are the drawing revision and first affected lot defined?\",\"proof\":\"Drawing Z-4711 Rev. C · change note 07 · one serial number per module, planned from L-019 onward.\",\"confirmed\":true,\"seen\":true},{\"id\":\"buy\",\"team\":\"Purchasing\",\"question\":\"What happens to the labels already ordered?\",\"proof\":\"Purchase order PO-5532 · line 10 · 500 batch labels ordered for the existing process.\",\"confirmed\":false,\"seen\":false},{\"id\":\"shop\",\"team\":\"Production\",\"question\":\"Is the work order for L-019 at the correct revision?\",\"proof\":\"Work order FA-019 · L-019 · currently Rev. B; switch to module-level labeling not confirmed.\",\"confirmed\":false,\"seen\":true}],\"history\":[\"Rev. B applies to the current lot L-018.\",\"Rev. C requested: label individual modules instead of carton batches.\",\"Rev. C: Sales and Engineering confirmed.\"]}")
 DECISIONS = {
-    "buy": "Fiktive Rückmeldung: Restbestand geklärt; Modulkennzeichnung separat beschafft.",
-    "shop": "Fiktive Rückmeldung: Arbeitsvorbereitung bestätigt den vorbereiteten Stand für L-019.",
-    "engineering": "Fiktive Rückmeldung: Zeichnung und Loszuordnung geprüft.",
-    "sales": "Fiktive Rückmeldung: Preis und Termin bestätigt.",
+    "buy": "Simulated response: Remaining stock accounted for; module labels sourced separately.",
+    "shop": "Simulated response: Production planning confirms the revision prepared for L-019.",
+    "engineering": "Simulated response: Drawing and lot assignment reviewed.",
+    "sales": "Simulated response: Price and delivery date confirmed.",
 }
 
 @contextmanager
@@ -49,34 +49,34 @@ def stamp(text, ts):
 def field(data, key, limit):
     value = data.get(key)
     if not isinstance(value, str) or not 0 < len(value.strip()) <= limit or chr(0) in value:
-        raise ValueError(f"{key}: Bitte einen Text mit maximal {limit} Zeichen eingeben.")
+        raise ValueError(f"{key}: Enter text no longer than {limit} characters.")
     return value.strip()
 
 def create_case(db, data):
     try:
-        labels = {"order":"Auftrag", "title":"Kurzbeschreibung", "mail":"Kundenmail",
-                  "effective":"Geltende Revision", "revision":"Angefragte Revision", "lot":"Betroffenes Los"}
+        labels = {"order":"Order", "title":"Short description", "mail":"Customer email",
+                  "effective":"Current revision", "revision":"Requested revision", "lot":"Affected lot"}
         if not isinstance(data, dict):
-            raise ValueError("Ungültige Eingabe.")
+            raise ValueError("Invalid input.")
         values = {}
         for key, limit in (("order",60),("title",120),("mail",4000),("effective",30),("revision",30),("lot",60)):
             try:
                 values[key] = field(data, key, limit)
             except ValueError:
-                raise ValueError(f"{labels[key]}: Bitte 1 bis {limit} Zeichen eingeben.") from None
+                raise ValueError(f"{labels[key]}: Enter 1 to {limit} characters.") from None
         if values["effective"].casefold() == values["revision"].casefold():
-            raise ValueError("Geltende und angefragte Revision müssen sich unterscheiden.")
-        labels = {"sales":"Vertrieb","engineering":"Konstruktion","buy":"Einkauf","shop":"Fertigung","quality":"Qualität"}
+            raise ValueError("Current and requested revisions must differ.")
+        labels = {"sales":"Sales","engineering":"Engineering","buy":"Purchasing","shop":"Production","quality":"Quality"}
         tasks = data.get("tasks")
         if not isinstance(tasks, dict) or not tasks or not tasks.keys() <= labels.keys():
-            raise ValueError("Bitte mindestens einen Prüfauftrag erfassen.")
+            raise ValueError("Add at least one review task.")
         teams = [dict(id=k, team=labels[k], question=field(tasks,k,300),
                       seen=False, confirmed=False) for k in labels if k in tasks]
     except ValueError as exc:
         return 400, {"error":str(exc)}
     ts = now()
     state = dict(values, teams=teams, version=0,
-                 history=[stamp(f'Angelegt · Anfrage Rev. {values["revision"]} für Los {values["lot"]}', ts)])
+                 history=[stamp(f'Created · requested Rev. {values["revision"]} for lot {values["lot"]}', ts)])
     with connect(db) as con:
         con.execute("BEGIN IMMEDIATE")
         cursor = con.execute("INSERT INTO cases(version,payload) VALUES(0,?)", ("{}",))
@@ -92,7 +92,7 @@ def case_list(con):
     for case_id, payload in con.execute("SELECT id,payload FROM cases ORDER BY id DESC"):
         state = json.loads(payload)
         result.append(dict(id=case_id, order=state.get("order","4711"),
-                           title=state.get("title","Pumpenmodul · Beispielfall"),
+                           title=state.get("title","Pumpenmodul · Sample case"),
                            lot=state.get("lot","L-019"), revision=state["revision"]))
     return result
 
@@ -102,13 +102,13 @@ def case_path(path):
 
 def change(db, event, case_id=4711):
     if not isinstance(event, dict) or type(event.get("version")) is not int:
-        return 400, {"error":"Ungültige Eingabe."}
+        return 400, {"error":"Invalid input."}
     action, subject = event.get("action"), event.get("id")
     with connect(db) as con:
         con.execute("BEGIN IMMEDIATE")
         state = get_state(con, case_id)
         if state is None:
-            return 404, {"error":"Vorgang nicht gefunden."}
+            return 404, {"error":"Case not found."}
         demo = case_id == 4711
         team_ids = tuple(t["id"] for t in state["teams"])
         if action in ("seen", "confirm", "note"):
@@ -116,13 +116,13 @@ def change(db, event, case_id=4711):
         else:
             allowed = action == "revision" and demo and subject is None
         if not allowed:
-            return 400, {"error":"Aktion nicht zulässig."}
+            return 400, {"error":"Action not allowed."}
         if not demo and action in ("confirm","note"):
             try:
                 reply = field(event, "reply", 1500)
                 evidence = field(event, "evidence", 300) if action=="confirm" or event.get("evidence") else ""
             except ValueError:
-                return 400, {"error":"Bitte eine Rückmeldung (bis 1500 Zeichen) und beim Abschließen einen Beleg (bis 300 Zeichen) eingeben."}
+                return 400, {"error":"Enter a response (up to 1,500 characters) and, when completing a review, evidence (up to 300 characters)."}
         if event["version"] != state["version"]:
             return 409, {"state":state}
         rev = state["revision"]
@@ -133,13 +133,13 @@ def change(db, event, case_id=4711):
                 if t["id"] in ("engineering","shop"):
                     t.update(confirmed=False, seen=False, carried=False)
                     t.pop("decision", None)
-                    t["proof"] = ("Kundenmail K-221 + Zeichnung Z-4711 Rev. D · Codeposition präzisiert; Einsatzlos erneut bestätigen."
+                    t["proof"] = ("Customer email K-221 + drawing Z-4711 Rev. D · code position clarified; reconfirm the first affected lot."
                                   if t["id"]=="engineering" else
-                                  "Kundenmail K-221 · geänderte Codeposition. Arbeitsauftrag FA-019 gegen Rev. D prüfen.")
+                                  "Customer email K-221 · code position changed. Review work order FA-019 against Rev. D.")
                 else:
                     t["carried"] = t["confirmed"]
             state["revision"] = "D"
-            msg = "Rev. D angefragt · Codeposition geändert. Nur Konstruktion und Fertigung neu prüfen. Preis, Termin und Etikettenbedarf unverändert."
+            msg = "Rev. D requested · code position changed. Only Engineering and Production need to review again. Price, delivery date, and label requirements are unchanged."
         else:
             t = next(t for t in state["teams"] if t["id"]==subject)
             if t["confirmed"] or (action == "seen" and t["seen"]):
@@ -150,10 +150,10 @@ def change(db, event, case_id=4711):
                 t["decision"] = DECISIONS[subject] if demo else reply
                 if not demo:
                     t["proof"] = evidence
-            description = ("gesehen, noch nicht bestätigt" if action=="seen" else
-                           ("Abgeschlossen: " if action=="confirm" else "In Klärung: ") + t["decision"])
+            description = ("seen, not yet confirmed" if action=="seen" else
+                           ("Completed: " if action=="confirm" else "Under review: ") + t["decision"])
             if not demo and action != "seen" and evidence:
-                description += " · Beleg: " + evidence
+                description += " · Evidence: " + evidence
             msg = f'Rev. {rev} · {t["team"]} · ' + description
         ts = now()
         state["history"].append(stamp(msg, ts))
@@ -182,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self.valid_host():
-            return self.write_response(403,{"error":"Nur lokaler Zugriff."})
+            return self.write_response(403,{"error":"Local access only."})
         if self.path == "/":
             return self.write_response(200,self.server.page.read_bytes(),"text/html; charset=utf-8")
         if self.path == "/api/cases":
@@ -192,31 +192,31 @@ class Handler(BaseHTTPRequestHandler):
         if case_id is not None:
             with connect(self.server.db) as con:
                 state = get_state(con, case_id)
-                return self.write_response(200,state) if state else self.write_response(404,{"error":"Vorgang nicht gefunden."})
-        return self.write_response(404,{"error":"Nicht gefunden."})
+                return self.write_response(200,state) if state else self.write_response(404,{"error":"Case not found."})
+        return self.write_response(404,{"error":"Not found."})
 
     def do_POST(self):
         port = self.server.server_port
         origin = self.headers.get("Origin")
         if (not self.valid_host() or origin not in (f"http://127.0.0.1:{port}",f"http://localhost:{port}")):
-            return self.write_response(403,{"error":"Nur lokale Browser-Anfragen."})
+            return self.write_response(403,{"error":"Only local browser requests are allowed."})
         case_id = case_path(self.path)
         creating = self.path == "/api/cases"
         if case_id is None and not creating:
-            return self.write_response(404,{"error":"Nicht gefunden."})
+            return self.write_response(404,{"error":"Not found."})
         if self.headers.get_content_type() != "application/json":
-            return self.write_response(415,{"error":"JSON erforderlich."})
+            return self.write_response(415,{"error":"JSON required."})
         try:
             n = int(self.headers.get("Content-Length","0"))
             if not 0 < n <= 32768:
-                return self.write_response(400,{"error":"Ungültige Eingabe."})
+                return self.write_response(400,{"error":"Invalid input."})
             payload = json.loads(self.rfile.read(n))
         except (ValueError, UnicodeError):
-            return self.write_response(400,{"error":"Ungültiges JSON."})
+            return self.write_response(400,{"error":"Invalid JSON."})
         try:
             code, result = create_case(self.server.db,payload) if creating else change(self.server.db,payload,case_id)
         except sqlite3.Error:
-            return self.write_response(503,{"error":"Datenbank gerade nicht verfügbar."})
+            return self.write_response(503,{"error":"Database currently unavailable."})
         return self.write_response(code,result)
 
 def serve(port, db, page, open_browser=False):

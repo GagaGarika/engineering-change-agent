@@ -16,4 +16,4 @@ Select **04 · Pump module / unit traceability**. Inspect the old requirement, n
 
 ## Checklist view
 
-The pump module opens by default. Work through Engineering Changes in the checklist: **Offen**, **In Klärung**, or **Erledigt**. Expand **Beleg ansehen** to see source excerpts. Checklist status stays in the current browser when local storage is available; otherwise it resets on reload. Source documents and simulated handoff are below the checklist. A checked item is not a release.
+The pump module opens by default. Work through Engineering Changes in the checklist: **Open**, **Under review**, or **Complete**. Expand **View evidence** to see source excerpts. Checklist status stays in the current browser when local storage is available; otherwise it resets on reload. Source documents and simulated handoff are below the checklist. A checked item is not a release.
